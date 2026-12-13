@@ -19,6 +19,24 @@ x = 1e-20
 @test @inferred(Bessels.sphericalbesseli(4, x)) ≈ SpecialFunctions.besseli(4 + 1/2, x) * sqrt( pi / (x*2))
 @test @inferred(Bessels.sphericalbesseli(6.5, x)) ≈ SpecialFunctions.besseli(6.5 + 1/2, x) * sqrt( pi / (x*2))
 
+# large orders with small arguments, where gamma(nu + 3/2) in the power series
+# or y_nu in the recurrence overflows while j_nu and i_nu underflow
+@test iszero(Bessels.sphericalbesselj(1000, 1e-20))
+@test iszero(Bessels.sphericalbesselj(1000.5, 1e-20))
+@test iszero(Bessels.sphericalbesselj(1000, 1f-20))
+@test iszero(Bessels.sphericalbesseli(1000, 1e-20))
+@test iszero(Bessels.sphericalbesseli(1000.5, 1e-20))
+@test iszero(Bessels.sphericalbesselj(45, 1e-6))
+# x grid is fine enough to land in the narrow windows where y_nu overflows (orders 37-39)
+for nu in [0:60; 170; 171; 709; 710; 1000; 5000], x in 10.0 .^ (-30:0.1:-2)
+    @test !isnan(Bessels.sphericalbesselj(nu, x))
+    @test !isnan(Bessels.sphericalbesseli(nu, x))
+end
+# y_nu overflows but j_nu does not; reference values from the power series in BigFloat
+@test isapprox(Bessels.sphericalbesselj(41, 1.9e-6), 5.005548803230248e-298, rtol=1e-12)
+@test isapprox(Bessels.sphericalbesselj(45, 8.7e-6), 5.909501558214487e-299, rtol=1e-12)
+@test isapprox(Bessels.sphericalbesselj(55, 1.5e-4), 1.256345524506029e-301, rtol=1e-12)
+
 # test zero
 @test isone(Bessels.sphericalbesselj(0, 0.0))
 @test iszero(Bessels.sphericalbesselj(3, 0.0))

@@ -132,8 +132,11 @@ end
 
 function sphericalbesseli_small_args(nu, x::T) where T
     iszero(x) && return iszero(nu) ? one(T) : x
+    # see `sphericalbesselj_small_args`: the result underflows when gamma overflows
+    g = gamma(T(3)/2 + nu)
+    isfinite(g) || return zero(T)
     x2 = x^2 / 4
     coef = evalpoly(x2, (1, inv(T(3)/2 + nu), inv(5 + nu), inv(T(21)/2 + nu), inv(18 + nu)))
-    a = SQPIO2(T) / (gamma(T(3)/2 + nu) * 2^(nu + T(1)/2))
+    a = SQPIO2(T) / (g * 2^(nu + T(1)/2))
     return x^nu * a * coef
 end
