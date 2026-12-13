@@ -25,3 +25,9 @@ for line in eachline("data/besseli/enzyme/besseli_enzyme_tests.csv")
       @test isapprox(dx, test_dx, rtol=5e-14)
     end
 end
+
+# In the large argument expansion, dI/dv at v = 0 is -K_0(x) (DLMF 10.38.4),
+# which comes entirely from the exponentially small term -sin(v*pi)/pi * K_v(x)
+for x in (20.0, 30.0, 50.0, 100.0)
+    @test isapprox(dbesseli_dv(0.0, x), -besselk(0, x), rtol=5e-14)
+end
