@@ -585,25 +585,38 @@ end
 #####  Large argument expansion (x>>nu) for I_{nu}(x)
 #####
 
-# Implements the uniform asymptotic expansion https://dlmf.nist.gov/10.40.E1
+# Implements the asymptotic expansion https://dlmf.nist.gov/10.40.E5 for real x, which is
+# https://dlmf.nist.gov/10.40.E1 minus the exponentially small term sin(nu*pi)/pi * K_nu(x).
+# That term is below eps relative to I_nu(x), but it dominates the derivative with respect
+# to nu as nu -> 0, where dI_nu/dnu = -K_0(x) (https://dlmf.nist.gov/10.38.E4).
 # In general this is valid when x > nu^2
 
 function besseli_large_args(v, x::T) where T
+    sI, sK = besseli_large_args_series(v, x)
+    r = sqrt(2 * (π * x))
     e = exp(x / 2)
-    return (e * besselix_large_args(v, x)) * e
+    ie = inv(e)
+    return (e * (sI / r)) * e - sinpi(v) * (ie * ie) * (sK / r)
 end
 
-function besselix_large_args(v, x::ComplexOrReal{T}) where T
+function besselix_large_args(v, x::T) where T
+    sI, sK = besseli_large_args_series(v, x)
+    return (sI - sinpi(v) * exp(-2 * x) * sK) / sqrt(2 * (π * x))
+end
+
+# the terms of the asymptotic series of K_nu(x) are those of I_nu(x) with alternating signs
+function besseli_large_args_series(v, x::ComplexOrReal{T}) where T
     MaxIter = 1000
     t = one(x)
     invx = inv(8 * x)
-    s = t
+    sI = sK = t
     for i in 1:MaxIter
         t *= -invx * ((4*v^2 - (2i - 1)^2) / i)
-        s += t
+        sI += t
+        sK += isodd(i) ? -t : t
         Math.check_convergence(t) && break
     end
-    return s / sqrt(2 * (π * x))
+    return sI, sK
 end
 
 besseli_large_argument_cutoff(nu, x::Float64) = x > nu^2 / 2 + 19.0
@@ -623,7 +636,7 @@ function besseli_power_series(v, x::ComplexOrReal{T}) where T
     xx = x * x * T(0.25)
     for i in 0:MaxIter
         s += t
-        Math.check_convergence(t, s) && break
+        Math.check_convergence(s, t) && break
         t *= xx / ((v + i + 1) * (i + 1))
     end
     return s * ((x/2)^v / gamma(v + 1))

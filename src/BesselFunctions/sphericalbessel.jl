@@ -81,9 +81,13 @@ sphericalbesselj_small_args_cutoff(nu, x::T) where T = x^2 / (4*nu + 110) < eps(
 
 function sphericalbesselj_small_args(nu, x::T) where T
     iszero(x) && return iszero(nu) ? one(T) : zero(T)
+    # gamma(nu + 3/2) overflows (to Inf or NaN) for large orders, but then
+    # x^nu / gamma(nu + 3/2) has already underflowed for all x within the cutoff
+    g = gamma(T(3)/2 + nu)
+    isfinite(g) || return zero(T)
     x2 = x^2 / 4
     coef = evalpoly(x2, (1, -inv(T(3)/2 + nu), -inv(5 + nu), -inv(T(21)/2 + nu), -inv(18 + nu)))
-    a = SQPIO2(T) / (gamma(T(3)/2 + nu) * 2^(nu + T(1)/2))
+    a = SQPIO2(T) / (g * 2^(nu + T(1)/2))
     return x^nu * a * coef
 end
 
@@ -114,6 +118,8 @@ function sphericalbesselj_recurrence(nu::Integer, x::T) where T
     else
         # compute sphericalbessely with forward recurrence and use continued fraction
         sYnm1, sYn = sphericalbessely_forward_recurrence(nu, x)
+        # y_nu overflows for small x even when j_nu is still representable
+        isfinite(sYn) || return sphericalbesselj_generic(nu, x)
         H = besselj_ratio_jnu_jnum1(nu + T(3)/2, x)
         return inv(x^2 * (H*sYnm1 - sYn))
     end

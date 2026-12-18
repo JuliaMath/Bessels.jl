@@ -30,9 +30,9 @@ module BesselsEnzymeCoreExt
   function EnzymeRules.forward(config::FwdConfig,
                                func::Const{typeof(check_convergence)},
                                ::Type{<:Const},
-                               t::Duplicated{T},
-                               s::Duplicated{T}) where{T}
-    check_convergence(t.val, s.val) && check_convergence(t.dval, s.dval)
+                               ser::Duplicated{T},
+                               term::Duplicated{T}) where{T}
+    check_convergence(ser.val, term.val) && check_convergence(ser.dval, term.dval)
   end
 
 end
