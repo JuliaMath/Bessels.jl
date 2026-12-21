@@ -43,3 +43,20 @@
     @test besselh(v, 1, x) == besselh(v, x)
     @test besselh(1:50, 1, T(10.0)) == besselh(1:50, T(10.0))
 end
+
+# issue #111: the continued fraction for J_ν/J_{ν-1} has a pole when x^2 = 4ν(ν+1).
+# hankelh1(7, sqrt(224)) returned NaN and neighbouring orders silently lost digits.
+@testset "ratio pole at x^2 = 4ν(ν+1)" begin
+    for T in (Float32, Float64)
+        rtol = T == Float64 ? 2e-13 : 2e-5
+        for nu in (2, 3, 7, 8, 12)
+            x = T(sqrt(4 * nu * (nu + 1)))
+            @test isapprox(hankelh1(nu, x), SpecialFunctions.hankelh1(nu, x); rtol)
+            @test isapprox(hankelh2(nu, x), SpecialFunctions.hankelh2(nu, x); rtol)
+        end
+    end
+    # the exact case from the issue
+    x = sqrt(15^2 - 1)
+    @test isapprox(hankelh1(7, x), SpecialFunctions.hankelh1(7, x); rtol = 2e-13)
+    @test !isnan(real(hankelh1(7, x)))
+end
