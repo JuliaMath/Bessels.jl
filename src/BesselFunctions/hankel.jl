@@ -171,10 +171,7 @@ function besselj_ratio_jnu_jnum1(n, x::T) where T
     a = d
     h = a
     b = muladd(2, n, 2) * xinv
-    # The forward evaluation has a pole at the first step when b ≈ d, i.e. when
-    # x^2 ≈ 4ν(ν+1). inv(b - d) is then infinite or huge: NaN propagates through the sum
-    # when b == d, and a few digits are lost when they are merely close. The backward
-    # recurrence has no such pole.
+    # b - d vanishes at x^2 = 4ν(ν+1); the backward recurrence has no pole there.
     if abs(b - d) <= 4 * eps(T) * abs(b)
         return _besselj_ratio_jnu_jnum1_backward(n, x)
     end
