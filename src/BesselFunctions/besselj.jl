@@ -283,13 +283,10 @@ function _besselj(nu::Integer, x::T) where T <: Union{Float32, Float64}
     if nu >= zero(T)
         return x >= zero(T) ? T(Jnu) : T(Jnu * sg)
     else
-        if x >= zero(T)
-            return T(Jnu * sg)
-        else
-            Ynu = bessely_positive_args(abs_nu, abs_x)
-            spi, cpi = sincospi(abs_nu)
-            return T((cpi*Jnu - spi*Ynu) * sg)
-        end
+        # J_{-n}(x) = (-1)^n J_n(x) and J_{-n}(-x) = J_n(x) for integer n, so the
+        # negative order never needs Y_n. Forming it anyway overflows to -Inf once n
+        # is large and x small, and the 0 * Inf in the reflection formula is NaN.
+        return x >= zero(T) ? T(Jnu * sg) : T(Jnu)
     end
 end
 
