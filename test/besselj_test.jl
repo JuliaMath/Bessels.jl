@@ -173,3 +173,20 @@ nu = 13.0; x = -8.5
 @test isapprox(besselj(nu, x), -0.006128034621313167000171, rtol=8e-14)
 nu = 17.45; x = -16.23
 #@test isapprox(besselj(nu, x), -0.01607335977752705869797 -0.1014831996412783806255im, rtol=8e-14)
+
+## negative integer orders at negative arguments
+# J_{-n}(-x) = J_n(x) exactly, so the result must stay finite even where Y_n overflows
+# to -Inf; issue #113 reported NaN for besselj(-172, -2.0).
+@testset "negative integer order at negative argument" begin
+    for (n, x) in [(37, 2.0), (172, 2.0)]
+        @test isfinite(besselj(-n, -x))
+        @test isapprox(besselj(-n, -x), SpecialFunctions.besselj(n, x), rtol=1e-11)
+        @test isapprox(besselj(-n, x), (-1)^n * SpecialFunctions.besselj(n, x), rtol=1e-11)
+        @test isapprox(besselj(n, -x), (-1)^n * SpecialFunctions.besselj(n, x), rtol=1e-11)
+    end
+    @test isapprox(besselj(-172, -2.0), 4.657823561745e-312, rtol=1e-11)
+    @test isapprox(besselj(-37, -2.0f0), besselj(37, 2.0f0), rtol=1e-6)
+    # orders that were already finite must not move
+    @test isapprox(besselj(-20, -2.0), 3.918972805090719e-19, rtol=1e-11)
+    @test isapprox(besselj(-14.0, 21.3), -0.1962844898264965120021, rtol=8e-14)
+end
