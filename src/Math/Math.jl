@@ -156,6 +156,19 @@ end
 
 isnearint(x) = abs(x-round(x)) < 1e-5
 
+"""
+    promote_order(nu, x)
+
+Return `nu` and `x` with a common element type. An integer order is returned unchanged so
+the integer methods keep their fast paths; a non-integer order takes the wider float, so
+`besselj(1.5, 2.0f0)` promotes instead of failing to find a method. Any other order type is
+passed through untouched.
+"""
+promote_order(nu::Integer, x::Real) = (nu, x)
+promote_order(nu::T, x::T) where {T<:Real} = (nu, x)
+promote_order(nu::Real, x::Real) = promote(nu, x)
+promote_order(nu, x) = (nu, x)
+
 @inline check_convergence(term::T) where T = abs(term) <= eps(T)
 
 @inline check_convergence(ser::T, term::T) where T = (abs(term) <= eps(T)*abs(ser))
