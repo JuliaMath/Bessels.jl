@@ -165,7 +165,6 @@ the integer methods keep their fast paths; a non-integer order takes the wider f
 passed through untouched.
 """
 promote_order(nu::Integer, x::Real) = (nu, x)
-promote_order(nu::T, x::T) where {T<:Real} = (nu, x)
 promote_order(nu::Real, x::Real) = promote(nu, x)
 promote_order(nu, x) = (nu, x)
 
