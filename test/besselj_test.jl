@@ -173,3 +173,15 @@ nu = 13.0; x = -8.5
 @test isapprox(besselj(nu, x), -0.006128034621313167000171, rtol=8e-14)
 nu = 17.45; x = -16.23
 #@test isapprox(besselj(nu, x), -0.01607335977752705869797 -0.1014831996412783806255im, rtol=8e-14)
+
+@testset "mixed precision order and argument" begin
+    for f in (besselj, bessely, besseli, besselk, besselix, besselkx)
+        @test f(1.5, 2.0f0) isa Float64
+        @test f(1.5f0, 2.0) isa Float64
+        # besselix promotes an integer order internally and returns Float64 either way
+        f === besselix || @test f(2, 2.0f0) isa Float32
+        @test f(1.5, 2.0f0) == f(1.5, 2.0)
+        @test f(1.5f0, 2.0) == f(1.5, 2.0)
+        @test f(2, 2.0f0) == f(2, 2.0f0)
+    end
+end
