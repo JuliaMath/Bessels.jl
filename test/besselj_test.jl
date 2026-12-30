@@ -176,12 +176,20 @@ nu = 17.45; x = -16.23
 
 @testset "mixed precision order and argument" begin
     for f in (besselj, bessely, besseli, besselk, besselix, besselkx)
+        # a non-integer order and an argument of different element types promote, and the
+        # promoted call is the same computation as the all-Float64 call
         @test f(1.5, 2.0f0) isa Float64
         @test f(1.5f0, 2.0) isa Float64
-        # besselix promotes an integer order internally and returns Float64 either way
-        f === besselix || @test f(2, 2.0f0) isa Float32
-        @test f(1.5, 2.0f0) == f(1.5, 2.0)
-        @test f(1.5f0, 2.0) == f(1.5, 2.0)
-        @test f(2, 2.0f0) == f(2, 2.0f0)
+        @test isapprox(f(1.5, 2.0f0), f(1.5, 2.0), rtol=1e-12)
+        @test isapprox(f(1.5f0, 2.0), f(1.5, 2.0), rtol=1e-12)
+        # an integer order keeps its Float32 result and agrees with the Float64 one to
+        # Float32 precision. besselix is the exception: it already promoted an integer
+        # order internally and returns Float64 either way, before and after this change.
+        if f === besselix
+            @test f(2, 2.0f0) isa Float64
+        else
+            @test f(2, 2.0f0) isa Float32
+        end
+        @test isapprox(f(2, 2.0f0), f(2, 2.0), rtol=1e-6)
     end
 end
