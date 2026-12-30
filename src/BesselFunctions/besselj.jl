@@ -242,7 +242,7 @@ External links: [DLMF](https://dlmf.nist.gov/10.2.2), [Wikipedia](https://en.wik
 
 See also: [`besselj!`](@ref Bessels.besselj!(out, ν, x)), [`besselj0(x)`](@ref Bessels.besselj0), [`besselj1(x)`](@ref Bessels.besselj1)
 """
-besselj(nu, x::Real) = _besselj(nu, float(x))
+besselj(nu, x::Real) = _besselj(Math.promote_order(nu, float(x))...)
 
 _besselj(nu::Union{Int16, Float16}, x::Union{Int16, Float16}) = Float16(_besselj(Float32(nu), Float32(x)))
 
