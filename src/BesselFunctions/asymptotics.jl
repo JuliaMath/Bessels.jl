@@ -32,7 +32,7 @@ Asymptotic expansions for large arguments valid when x > 1.6*nu and x > 20.0.
 Returns both (besselj(nu, x), bessely(nu, x)).
 """
 function besseljy_large_argument(v, x::T) where T
-    α, αp = _α_αp_asymptotic(v, x)
+    α, αp, δ = _α_αp_asymptotic(v, x)
     S = promote_type(T, Float64)
     v, x = S(v), S(x)
     b = SQ2OPI(S) / sqrt(αp * x)
@@ -40,7 +40,10 @@ function besseljy_large_argument(v, x::T) where T
     # we need to calculate sin(x - v*pi/2 - pi/4) and cos(x - v*pi/2 - pi/4)
     # For improved accuracy this is expanded using the formula for sin(x+y+z)
     s, c = sincos(PIO2(S) * v)
-    sα, cα = sincos(α)
+    # α = x + δ, so sin and cos of α are those of the reduced argument plus the
+    # correction δ. Reducing x exactly with rem2pi keeps the phase accurate when
+    # x is large enough that x + δ rounds back to x (δ below one ulp of x).
+    sα, cα = sincos(rem2pi(x, RoundNearest) + δ)
 
     CMS = c - s
     CPS = c + s
@@ -121,7 +124,10 @@ function _α_αp_poly_5(v, x::T) where T
     
     αp = evalpoly(xinv, (1.0, s1, s2, s3, s4, s5))
     α = x * evalpoly(xinv, (1.0, -s1, -s2/3, -s3/5, -s4/7, -s5/9))
-    return α, αp
+    # δ = α - x without cancellation: the same series with the constant term
+    # dropped, so the correction survives when x + δ would round back to x.
+    δ = x * evalpoly(xinv, (0.0, -s1, -s2/3, -s3/5, -s4/7, -s5/9))
+    return α, αp, δ
 end
 
 
@@ -142,7 +148,10 @@ function _α_αp_poly_10(v, x::T) where T
 
     P = (1.0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10)
     α, αp = split_phase_evalpoly(xinv, P)
-    return α*x, αp
+    # δ = α - x without cancellation: the same polynomial with the constant
+    # term dropped, so the correction survives when x + δ rounds back to x.
+    δ, _ = split_phase_evalpoly(xinv, (0.0, Base.tail(P)...))
+    return α*x, αp, δ*x
 end
 
 function _α_αp_poly_20(v, x::T) where T
@@ -171,7 +180,10 @@ function _α_αp_poly_20(v, x::T) where T
 
     P = (1.0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20)
     α, αp = split_phase_evalpoly(xinv, P)
-    return α*x, αp
+    # δ = α - x without cancellation: the same polynomial with the constant
+    # term dropped, so the correction survives when x + δ rounds back to x.
+    δ, _ = split_phase_evalpoly(xinv, (0.0, Base.tail(P)...))
+    return α*x, αp, δ*x
 end
 
 function _α_αp_poly_30(v, x::T) where T
@@ -210,7 +222,10 @@ function _α_αp_poly_30(v, x::T) where T
 
     P = (1.0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30)
     α, αp = split_phase_evalpoly(xinv, P)
-    return α*x, αp
+    # δ = α - x without cancellation: the same polynomial with the constant
+    # term dropped, so the correction survives when x + δ rounds back to x.
+    δ, _ = split_phase_evalpoly(xinv, (0.0, Base.tail(P)...))
+    return α*x, αp, δ*x
 end
 # this function evaluates the phase and integral at the same time (more efficiently) for example given some polynomial P with coeffficients s0, s1, ...
 # we use this function when the size of P is large (length(P) > 20) as it is more efficient
@@ -310,5 +325,6 @@ function _α_αp_asymptotic(v, x::BigFloat)
     
     αp = evalpoly(xinv, (s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31))
     α = x * (evalpoly(xinv, (s0, -s1, -s2/3, -s3/5, -s4/7, -s5/9, -s6/11, -s7/13, -s8/15, -s9/17, -s10/19, -s11/21, -s12/23, -s13/25, -s14/27, -s15/29, -s16/31, -s17/33, -s18/35, -s19/37, -s20/39, -s21/41, -s22/43, -s23/45, -s24/47, -s25/49, -s26/51, -s27/53, -s28/55, -s29/57, -s30/59, -s31/61)))
-    return α, αp
+    # BigFloat carries enough precision that the difference is exact enough to form directly.
+    return α, αp, α - x
 end
