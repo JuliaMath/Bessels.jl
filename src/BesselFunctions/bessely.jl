@@ -271,7 +271,7 @@ External links: [DLMF](https://dlmf.nist.gov/10.2.3), [Wikipedia](https://en.wik
 
 See also: [`bessely!`](@ref Bessels.bessely!(out, ν, x)), [`bessely0(x)`](@ref Bessels.bessely0), [`bessely1(x)`](@ref Bessels.bessely1)
 """
-bessely(nu, x::Real) = _bessely(nu, float(x))
+bessely(nu, x::Real) = _bessely(Math.promote_order(nu, float(x))...)
 
 _bessely(nu::Union{Int16, Float16}, x::Union{Int16, Float16}) = Float16(_bessely(Float32(nu), Float32(x)))
 

@@ -407,7 +407,7 @@ External links: [DLMF](https://dlmf.nist.gov/10.25.2), [Wikipedia](https://en.wi
 
 See also: [`besseli!`](@ref Bessels.besseli!(out, ν, x)), [`besseli0(x)`](@ref Bessels.besseli0), [`besseli1(x)`](@ref Bessels.besseli1), [`besselix(nu,x)`](@ref Bessels.besselix))
 """
-besseli(nu, x::Real) = _besseli(nu, float(x))
+besseli(nu, x::Real) = _besseli(Math.promote_order(nu, float(x))...)
 
 _besseli(nu::Union{Int16, Float16}, x::Union{Int16, Float16}) = Float16(_besseli(Float32(nu), Float32(x)))
 
@@ -524,7 +524,7 @@ end
 Scaled modified Bessel function of the first kind of order nu, ``I_{nu}(x)*e^{-x}``.
 Nu must be real.
 """
-besselix(nu::Real, x::Real) = _besselix(nu, float(x))
+besselix(nu::Real, x::Real) = _besselix(Math.promote_order(nu, float(x))...)
 
 _besselix(nu::Union{Int16, Float16}, x::Union{Int16, Float16}) = Float16(_besselix(Float32(nu), Float32(x)))
 

@@ -226,7 +226,7 @@ External links: [DLMF](https://dlmf.nist.gov/10.27.4), [Wikipedia](https://en.wi
 
 See also: [`besselk!`](@ref Bessels.besselk!(out, ν, x)), [`besselk0(x)`](@ref Bessels.besselk0), [`besselk1(x)`](@ref Bessels.besselk1), [`besselkx(nu,x)`](@ref Bessels.besselkx))
 """
-besselk(nu, x::Real) = _besselk(nu, float(x))
+besselk(nu, x::Real) = _besselk(Math.promote_order(nu, float(x))...)
 
 _besselk(nu::Union{Int16, Float16}, x::Union{Int16, Float16}) = Float16(_besselk(Float32(nu), Float32(x)))
 
@@ -391,7 +391,7 @@ besselk_underflow_check(nu, x::T) where T = nu < T(1.45)*(x - 780) + 45*Base.Mat
 
 Scaled modified Bessel function of the second kind of order nu, ``K_{nu}(x)*e^{x}``.
 """
-besselkx(nu::Real, x::Real) = _besselkx(nu, float(x))
+besselkx(nu::Real, x::Real) = _besselkx(Math.promote_order(nu, float(x))...)
 
 _besselkx(nu, x::Float16) = Float16(_besselkx(nu, Float32(x)))
 
